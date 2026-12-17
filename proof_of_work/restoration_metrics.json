@@ -1,0 +1,54 @@
+{
+  "seed": 20261217,
+  "synthetic_gaussian_sigma_px": 1.65,
+  "noise_std_0_to_1": 0.01,
+  "train_images": [
+    "camera",
+    "astronaut",
+    "brick",
+    "grass",
+    "gravel",
+    "text"
+  ],
+  "validation_image": "chelsea",
+  "test_images": [
+    "coffee",
+    "coins"
+  ],
+  "train_patches": 576,
+  "validation_patches": 128,
+  "model_parameters": 7409,
+  "epochs": 12,
+  "best_epoch": 11,
+  "wiener_regularization_validation_selected": 0.012,
+  "scores": {
+    "coffee": {
+      "blurred": {
+        "psnr_db": 26.1116579355509,
+        "ssim": 0.7362960937430231
+      },
+      "wiener": {
+        "psnr_db": 27.62130942554144,
+        "ssim": 0.7685790592108415
+      },
+      "cnn": {
+        "psnr_db": 28.101286411090204,
+        "ssim": 0.8125279991032281
+      }
+    },
+    "coins": {
+      "blurred": {
+        "psnr_db": 24.369921731039067,
+        "ssim": 0.6894606102415117
+      },
+      "wiener": {
+        "psnr_db": 26.434630084155266,
+        "ssim": 0.7483726177497787
+      },
+      "cnn": {
+        "psnr_db": 27.389168105125556,
+        "ssim": 0.7932091592212681
+      }
+    }
+  }
+}

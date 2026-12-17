@@ -1,0 +1,8 @@
+# Known working environment: Python 3.11 (macOS arm64, CPU).
+# A compatible package distribution may vary on other platforms.
+numpy==1.26.4
+tensorflow==2.15.0
+scipy==1.17.1
+scikit-image==0.26.0
+matplotlib==3.11.2
+Pillow

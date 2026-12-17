@@ -1,0 +1,103 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=18mm,bottom=18mm,left=20mm,right=20mm]{geometry}
+\usepackage{graphicx,amsmath,booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{8pt}
+\newcommand{\fig}[3]{\par\smallskip{\centering\includegraphics[width=#1]{#2}\par\captionof{figure}{#3}\par}\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Germanium-Free Thermal Imaging Optics}\\[4pt]
+{\large Silicon Meta-Optics with Computational Imaging: Preliminary Proof of Work}\\[9pt]
+Yash Gupta, Indian Institute of Technology Bombay\\
+17 December 2026
+\end{center}
+\vspace{2pt}
+\textbf{Abstract.} This exploratory venture investigates whether thin silicon meta-optics, combined with computational image restoration, could reduce reliance on imported germanium in thermal-imaging optics. Published experimental work establishes the scientific precedent. The present study verifies execution of the published electromagnetic modelling software, audits silicon optical-constant datasets, and demonstrates a separate learning-based restoration experiment on two held-out ordinary photographs. An infrared optical prototype has not yet been designed, fabricated or tested.
+
+\section{Problem and proposed approach}
+India's Ministry of Mines reported 100\% net import reliance on germanium in 2020 \cite{mines}. The Ministry of Defence's iDEX DISC 14 Challenge 11 explicitly seeks indigenous germanium lenses for thermal imagers \cite{idex}. This establishes interest in indigenous optics, not necessarily demand for germanium-free alternatives. An initial conversation with one Ministry of Coal stakeholder highlighted supply-chain risks; no thermal-camera manufacturer or direct customer has yet been interviewed. The proposed customers are Indian thermal-camera manufacturers and equipment suppliers.
+
+A conventional infrared objective uses a refractive optical assembly. A meta-optic instead employs a microstructured surface to control the transmitted wavefront. The proposed direction uses a silicon-based optical element and a digital restoration stage. A viable system would still require adequate optical transmission, image quality, manufacturability and a competitive total cost.
+
+\fig{0.91\linewidth}{proof_of_work/concept_schematic.pdf}{Conceptual image-formation and restoration pipeline. The images illustrate a synthetic ordinary-photograph experiment (Section~3), not data acquired through a silicon metalens. Schematic not to scale.}
+
+\fig{0.87\linewidth}{proof_of_work/published_wafer_sem.png}{Published hardware precedent: a wafer with several fabricated all-silicon meta-optics and scanning electron microscopy images of two scatterer types. Cropped from Huang et al. \cite{huang}, Fig.~2(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. These structures were fabricated by the paper authors, not by this project.}
+
+\clearpage
+\section{Scientific precedent and initial numerical work}
+\textbf{What the paper demonstrated.} Huang et al. \cite{huang} experimentally demonstrated broadband, all-silicon meta-optics for LWIR imaging, including controlled imaging tests. Their design uses rigorous coupled-wave analysis (RCWA) for periodic meta-atom electromagnetic response, a differentiable neural-network surrogate and shifted angular-spectrum propagation. They release their own software, MetaBox \cite{metabox}; the paper does not report using CST or COMSOL for its main design pipeline. A separate implicit neural representation (WIRE) is used for semi-blind image restoration.
+
+\fig{0.69\linewidth}{proof_of_work/published_imaging.png}{Published laboratory results after computation for a line-resolution target: hyperboloidal metalens baseline (left), engineered simple scatterers (centre), and engineered complex scatterers (right). Upper images are broadband; lower sub-images are filtered results reported by the authors. Cropped from Huang et al. \cite{huang}, Fig.~3(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. This is the published experiment, not our result.}
+
+The authors reported simulated wavelength-averaged modified Strehl metrics of 0.0075 for the hyperboloidal baseline and 0.045 for their complex-scatterer design (sixfold increase in that metric). This is evidence for the published method, not a sixfold improvement in all real-world imaging metrics or a result reproduced here.
+
+\textbf{Our work to date.} We cloned the published MetaBox repository, ran a reduced visible-light tutorial and compared the same 15 cases across six Fourier-basis sizes (90 total evaluations). We also verified all 1,801 paired refractive-index/extinction-coefficient records in its silicon data against the Shkondin database and compared them with an independent infrared dataset \cite{shkondin,chandler}.
+
+\fig{0.91\linewidth}{proof_of_work/numerical_evidence.pdf}{Own computations. (a) Silicon bulk absorption inferred from two published optical-constant datasets; this is not device throughput. (b) Numerical differences across Fourier truncations relative to the highest-order visible-light calculation. Neither figure demonstrates a working infrared metalens.}
+
+The infrared material data cover 8--12~$\mu$m; the mean real-index discrepancy is 1.51\%. The solver comparison shows markedly improved agreement with increasing Fourier basis size, but not absolute convergence. Both results identify uncertainties for future experimental verification.
+
+\clearpage
+\section{Proof of concept: computational image restoration}
+To isolate the role of the computational backend, an independent demonstration was implemented using ordinary grayscale photographs. Ground truth $X$ was degraded by an artificial Gaussian blur $K$ (standard deviation 1.65 pixels) and additive Gaussian noise ($\sigma=0.01$ on a normalized intensity scale):
+\[
+ Y=K*X+n.
+\]
+A known-kernel Wiener deconvolution forms the classical baseline. A small residual convolutional neural network (CNN; 7,409 parameters) receives the degraded image and classical estimate, and learns a correction to that estimate through supervised mean-square-error training. This is a simple learning-based demonstration, not a reproduction of WIRE or the paper's semi-blind reconstruction method.
+
+The network was trained on 576 patches from six photographs for 12 epochs, using a seventh photograph for validation and model selection. The two photographs below were held out from both training and validation. The degradation parameters and the classical regularization were set without using either test image for selection.
+
+\fig{\linewidth}{proof_of_work/restoration_comparison.png}{Own executed experiment: reference images, synthetic degradation, classical restoration, and learned correction. Metrics are computed against the separate reference images (higher PSNR and SSIM are better). All displayed intensities share the same scale. Source photographs: scikit-image coffee (Rachel Michetti, CC0), coins (Brooklyn Museum collection, no known copyright restrictions) \cite{skimage}.}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{PSNR (dB)} & \multicolumn{2}{c}{SSIM}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Coffee & Coins & Coffee & Coins\\
+\midrule
+Synthetic input & 26.11 & 24.37 & 0.736 & 0.689\\
+Classical restoration & 27.62 & 26.43 & 0.769 & 0.748\\
+CNN correction & \textbf{28.10} & \textbf{27.39} & \textbf{0.813} & \textbf{0.793}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Interpretation.} The learned correction improves both image-similarity measures on these two images, including over the classical baseline. The peak signal-to-noise ratio (PSNR) rises by 1.99 and 3.02~dB over the degraded inputs. The comparison illustrates why image formation and computation can be considered together. However, the blur is synthetic, fixed and known, these are not thermal images, and the sample is small. The result does not certify restoration under physical optical aberrations, changing scenes, unmodelled noise or real sensor conditions; missing information cannot be reliably recreated merely by sharpening.
+
+\clearpage
+\section{Commercial and technical milestones}
+The current work establishes a preliminary problem hypothesis, published feasibility precedent, and a reproducible small-scale computational experiment. It does not establish a qualified component, validated buyer requirements, production yield, intellectual-property freedom, or cost advantage.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Workstream} & \textbf{Next evidence required}\\
+\midrule
+Customer discovery & Interview thermal-camera manufacturers, system integrators and optical suppliers. Establish which supply, cost, packaging and image-quality constraints dominate; test whether they would consider non-germanium alternatives.\\[3pt]
+Material and manufacturing & Verify actual optical-grade silicon supply and absorption data. Consult relevant fabrication and characterization facilities about process compatibility, yield and costs.\\[3pt]
+Optical validation & Establish a non-operational laboratory test programme using calibrated sources and generic test targets; evaluate material and optical behaviour against suitable conventional reference components.\\[3pt]
+Computational validation & Assess restoration using measured laboratory image-formation data, separate validation/test scenes, uncertainty and fidelity metrics. Compare with standard methods and report failures as well as improvements.\\[3pt]
+Venture pathway & Examine iDEX's open challenge route and other incubation opportunities with technical guidance. Confirm customer requirements and programme eligibility before seeking funding or claiming a procurement fit.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Proposed collaboration.} The project is intended to combine photonics, computational imaging and venture development, with faculty guidance and collaboration with people experienced in computer vision, image processing and product engineering. Initial work is a feasibility study rather than a commitment to a particular implementation; the eventual product requirements should follow customer and laboratory validation.
+
+\textbf{Reproducibility.} The prior technical notes retain MetaBox code and raw numerical data; the companion archive includes the restoration script, trained weights, outputs, metrics, figure scripts and the LaTeX source for this concise report. This is an AI-assisted research and coding exercise with computations executed locally, not a claim that an independently fabricated product exists.
+
+\vspace{3pt}
+\begin{thebibliography}{9}\small
+\bibitem{mines} Ministry of Mines, Government of India, \emph{Critical Minerals for India} (June 2023), Table 1, printed p.~5 (PDF p.~13). \href{https://mines.gov.in/admin/storage/app/uploads/649d4212cceb01688027666.pdf#page=13}{Report}.
+\bibitem{idex} iDEX, DISC 14, Challenge 11 (2026), \emph{Integrated Indigenous Development of Germanium Lenses for Thermal Imagers}. \href{https://idex.gov.in/uploads/challenges/1774433728_800a3a04323d011d9303.pdf}{Official challenge document}.
+\bibitem{huang} L. Huang et al., Broadband thermal imaging using meta-optics, \emph{Nature Communications} \textbf{15}, 1662 (2024). \href{https://doi.org/10.1038/s41467-024-45904-w}{doi:10.1038/s41467-024-45904-w}. Open access under CC BY 4.0.
+\bibitem{metabox} L. Huang, MetaBox, open-source differentiable meta-optics inverse-design framework. \href{https://github.com/luochenghuang/metabox}{Source repository}; revision 4cf353e0.
+\bibitem{shkondin} E. Shkondin et al., \emph{Optical Materials Express} \textbf{7}, 1606--1627 (2017). \href{https://doi.org/10.1364/OME.7.001606}{doi:10.1364/OME.7.001606}. Optical constants collated in RefractiveIndex.INFO.
+\bibitem{chandler} D. Chandler-Horowitz and P. M. Amirtharaj, High-accuracy, midinfrared refractive index values of silicon, \emph{J. Appl. Phys.} \textbf{97}, 123526 (2005). \href{https://doi.org/10.1063/1.1923612}{doi:10.1063/1.1923612}.
+\bibitem{skimage} scikit-image, example photographs and attribution, \href{https://scikit-image.org/docs/stable/api/skimage.data.html}{API documentation}, version 0.26.0 used here.
+\end{thebibliography}
+\end{document}

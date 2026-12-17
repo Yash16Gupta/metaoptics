@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv*/
+.matplotlib-cache/
+.metabox-downloads/
+vendor/
+*.aux
+*.log
+*.out
+*.xdv
+.env
+.env.*
