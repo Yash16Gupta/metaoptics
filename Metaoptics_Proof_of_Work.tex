@@ -1,103 +1,257 @@
-\documentclass[10pt,a4paper]{article}
-\usepackage[a4paper,top=18mm,bottom=18mm,left=20mm,right=20mm]{geometry}
-\usepackage{graphicx,amsmath,booktabs,tabularx,array}
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=19mm,bottom=19mm,left=21mm,right=21mm]{geometry}
+\usepackage{graphicx,amsmath,amssymb,booktabs,tabularx,array}
 \usepackage[hidelinks]{hyperref}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[font=small,labelfont=bf,hypcap=false]{caption}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
-\setlength{\textfloatsep}{8pt}
-\setlength{\intextsep}{8pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
 \newcommand{\fig}[3]{\par\smallskip{\centering\includegraphics[width=#1]{#2}\par\captionof{figure}{#3}\par}\smallskip}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries Germanium-Free Thermal Imaging Optics}\\[4pt]
-{\large Silicon Meta-Optics with Computational Imaging: Preliminary Proof of Work}\\[9pt]
+{\large A Feasibility Study of Silicon Meta-Optics and Computational Imaging}\\[8pt]
 Yash Gupta, Indian Institute of Technology Bombay\\
 17 December 2026
 \end{center}
-\vspace{2pt}
-\textbf{Abstract.} This exploratory venture investigates whether thin silicon meta-optics, combined with computational image restoration, could reduce reliance on imported germanium in thermal-imaging optics. Published experimental work establishes the scientific precedent. The present study verifies execution of the published electromagnetic modelling software, audits silicon optical-constant datasets, and demonstrates a separate learning-based restoration experiment on two held-out ordinary photographs. An infrared optical prototype has not yet been designed, fabricated or tested.
+\textbf{Abstract.} This exploratory venture investigates silicon-based meta-optics and computational image restoration as a possible alternative to germanium thermal-imaging optics. The study reviews radiometry, wavefront control, image formation, rigorous coupled-wave analysis (RCWA), differentiable surrogate modelling and the inverse-design methodology of Huang et al.\ \cite{huang}. Preliminary original work consists of verification of the authors' software with a visible-light tutorial, an audit of silicon optical constants, a Fourier-convergence study and a learning-based restoration experiment using held-out ordinary photographs. Published experimental evidence is distinguished from our own simulated results. No new infrared optical prototype has been designed, fabricated or tested.
 
 \section{Problem and proposed approach}
-India's Ministry of Mines reported 100\% net import reliance on germanium in 2020 \cite{mines}. The Ministry of Defence's iDEX DISC 14 Challenge 11 explicitly seeks indigenous germanium lenses for thermal imagers \cite{idex}. This establishes interest in indigenous optics, not necessarily demand for germanium-free alternatives. An initial conversation with one Ministry of Coal stakeholder highlighted supply-chain risks; no thermal-camera manufacturer or direct customer has yet been interviewed. The proposed customers are Indian thermal-camera manufacturers and equipment suppliers.
+India's Ministry of Mines reported 100\% net import reliance on germanium in 2020 \cite{mines}. iDEX DISC 14 Challenge 11 explicitly seeks indigenous germanium lenses for thermal imagers \cite{idex}; related challenges concern infrared detectors and other camera components. Our preliminary desk study identified 85 optics-related problem statements across 19 challenge rounds. These are signals of public-sector interest, not committed demand for a silicon alternative. One exploratory conversation with a Ministry of Coal stakeholder highlighted supply-chain risk. No direct thermal-camera customer has yet been interviewed. The intended customers are manufacturers and equipment suppliers.
 
-A conventional infrared objective uses a refractive optical assembly. A meta-optic instead employs a microstructured surface to control the transmitted wavefront. The proposed direction uses a silicon-based optical element and a digital restoration stage. A viable system would still require adequate optical transmission, image quality, manufacturability and a competitive total cost.
+A meta-optic employs a patterned surface to modulate a wavefront rather than relying solely on the curved profile of a conventional lens. The proposed direction combines a silicon optical element with digital restoration; material loss, image fidelity, fabrication and total cost must all be validated.
 
-\fig{0.91\linewidth}{proof_of_work/concept_schematic.pdf}{Conceptual image-formation and restoration pipeline. The images illustrate a synthetic ordinary-photograph experiment (Section~3), not data acquired through a silicon metalens. Schematic not to scale.}
+\fig{0.91\linewidth}{proof_of_work/concept_schematic.pdf}{Conceptual architecture with illustrative synthetic ordinary-photograph input and output (Sections~8--9). Not a measured thermal image or an optical prescription.}
 
-\fig{0.87\linewidth}{proof_of_work/published_wafer_sem.png}{Published hardware precedent: a wafer with several fabricated all-silicon meta-optics and scanning electron microscopy images of two scatterer types. Cropped from Huang et al. \cite{huang}, Fig.~2(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. These structures were fabricated by the paper authors, not by this project.}
-
-\clearpage
-\section{Scientific precedent and initial numerical work}
-\textbf{What the paper demonstrated.} Huang et al. \cite{huang} experimentally demonstrated broadband, all-silicon meta-optics for LWIR imaging, including controlled imaging tests. Their design uses rigorous coupled-wave analysis (RCWA) for periodic meta-atom electromagnetic response, a differentiable neural-network surrogate and shifted angular-spectrum propagation. They release their own software, MetaBox \cite{metabox}; the paper does not report using CST or COMSOL for its main design pipeline. A separate implicit neural representation (WIRE) is used for semi-blind image restoration.
-
-\fig{0.69\linewidth}{proof_of_work/published_imaging.png}{Published laboratory results after computation for a line-resolution target: hyperboloidal metalens baseline (left), engineered simple scatterers (centre), and engineered complex scatterers (right). Upper images are broadband; lower sub-images are filtered results reported by the authors. Cropped from Huang et al. \cite{huang}, Fig.~3(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. This is the published experiment, not our result.}
-
-The authors reported simulated wavelength-averaged modified Strehl metrics of 0.0075 for the hyperboloidal baseline and 0.045 for their complex-scatterer design (sixfold increase in that metric). This is evidence for the published method, not a sixfold improvement in all real-world imaging metrics or a result reproduced here.
-
-\textbf{Our work to date.} We cloned the published MetaBox repository, ran a reduced visible-light tutorial and compared the same 15 cases across six Fourier-basis sizes (90 total evaluations). We also verified all 1,801 paired refractive-index/extinction-coefficient records in its silicon data against the Shkondin database and compared them with an independent infrared dataset \cite{shkondin,chandler}.
-
-\fig{0.91\linewidth}{proof_of_work/numerical_evidence.pdf}{Own computations. (a) Silicon bulk absorption inferred from two published optical-constant datasets; this is not device throughput. (b) Numerical differences across Fourier truncations relative to the highest-order visible-light calculation. Neither figure demonstrates a working infrared metalens.}
-
-The infrared material data cover 8--12~$\mu$m; the mean real-index discrepancy is 1.51\%. The solver comparison shows markedly improved agreement with increasing Fourier basis size, but not absolute convergence. Both results identify uncertainties for future experimental verification.
+\fig{0.84\linewidth}{proof_of_work/published_wafer_sem.png}{Published hardware precedent: all-silicon meta-optics on a wafer, and SEM images of two scatterer families. Cropped from Huang et al.\ \cite{huang}, Fig.~2(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The hardware is the authors' fabrication, not ours.}
 
 \clearpage
-\section{Proof of concept: computational image restoration}
-To isolate the role of the computational backend, an independent demonstration was implemented using ordinary grayscale photographs. Ground truth $X$ was degraded by an artificial Gaussian blur $K$ (standard deviation 1.65 pixels) and additive Gaussian noise ($\sigma=0.01$ on a normalized intensity scale):
-\[
- Y=K*X+n.
-\]
-A known-kernel Wiener deconvolution forms the classical baseline. A small residual convolutional neural network (CNN; 7,409 parameters) receives the degraded image and classical estimate, and learns a correction to that estimate through supervised mean-square-error training. This is a simple learning-based demonstration, not a reproduction of WIRE or the paper's semi-blind reconstruction method.
+\section{Physics of thermal imaging and material choice}
+\subsection{Thermal radiation}
+Thermal imaging detects radiation emitted by objects at finite temperature. Planck's law gives the wavelength-domain spectral radiance of a blackbody:
+\begin{equation}
+ B_\lambda(T)=\frac{2hc^2}{\lambda^5}\left[\exp\!\left(\frac{hc}{\lambda k_{\rm B}T}\right)-1\right]^{-1}.
+ \label{eq:planck}
+\end{equation}
+Wien's displacement law, $\lambda_{\rm max}T\simeq 2.898\times10^{-3}$~m K, gives a peak at 9.66~$\mu$m for $T=300$~K. Room-temperature emission is broadband, which motivates the long-wave infrared (LWIR) band studied in \cite{huang}. The fraction of ideal blackbody radiance in an interval $[\lambda_1,\lambda_2]$ is
+\begin{equation}
+ \eta_{\rm band}(T)=\frac{\int_{\lambda_1}^{\lambda_2} B_\lambda(T)\,d\lambda}{\sigma T^4/\pi}.
+\end{equation}
+The value for 8--12~$\mu$m at 300~K is approximately 26.3\%, an analytical radiometry calculation rather than a camera measurement.
+\fig{0.78\linewidth}{proof_of_work/planck_spectrum.pdf}{Calculated ideal blackbody spectra using Eq.~\eqref{eq:planck}. The shaded interval is the band considered in the reference paper.}
+An opaque diffuse surface with spectral emissivity $\epsilon_\lambda$ has approximate emitted-plus-reflected radiance $L_\lambda=\epsilon_\lambda B_\lambda(T)+(1-\epsilon_\lambda)L_{\lambda,\rm env}$. Therefore a thermal image is a measured radiance image, not directly a temperature map without calibration. A microbolometer focal-plane array converts absorbed radiation to a change in electrical response; the optics and detector are distinct components \cite{nist}.
 
-The network was trained on 576 patches from six photographs for 12 epochs, using a seventh photograph for validation and model selection. The two photographs below were held out from both training and validation. The degradation parameters and the classical regularization were set without using either test image for selection.
+\subsection{Why consider silicon rather than germanium?}
+Germanium has a high refractive index and useful infrared transparency; its refractive index is near four around 10~$\mu$m \cite{icenogle}. The reflectance of one ideal nonabsorbing interface with air at normal incidence is $R=|(n-1)/(n+1)|^2$, so even a lossless high-index material can require reflection management. Silicon also has a high index, but its bulk absorption varies strongly with wavelength, grade and carrier concentration. Writing the complex index as
+\begin{equation}
+ \tilde n=n+i\kappa,\qquad \alpha=\frac{4\pi\kappa}{\lambda},\qquad I(z)=I(0)e^{-\alpha z},
+\end{equation}
+shows the dependence of bulk absorption on thickness, separately from surface reflection and scattering. A thin patterned silicon platform is thus a research hypothesis, not a direct substitute for a conventional thick germanium lens. Mineral abundance alone does not establish availability of optical-grade wafers or manufacturing capacity. Section~7 compares two actual silicon datasets.
 
-\fig{\linewidth}{proof_of_work/restoration_comparison.png}{Own executed experiment: reference images, synthetic degradation, classical restoration, and learned correction. Metrics are computed against the separate reference images (higher PSNR and SSIM are better). All displayed intensities share the same scale. Source photographs: scikit-image coffee (Rachel Michetti, CC0), coins (Brooklyn Museum collection, no known copyright restrictions) \cite{skimage}.}
+\clearpage
+\section{Wavefront control and image formation}
+\subsection{From an ideal lens to a meta-optic}
+For monochromatic normally incident light in air, a thin focusing element must compensate the free-space optical path difference from radius $r$ to an axial focus a distance $f$ away. With the field convention $e^{i(kz-\omega t)}$, $k=2\pi/\lambda$, the phase relative to the centre is
+\begin{equation}
+ \phi_{\rm ideal}(r,\lambda)=-\frac{2\pi}{\lambda}\left(\sqrt{f^2+r^2}-f\right).
+ \label{eq:focus}
+\end{equation}
+A conventional lens establishes phase through a spatially varying optical path, approximately $k(n-1)d(r)$ for local thickness $d(r)$. A meta-optic uses an array of scatterers with complex transmission $t=Ae^{i\phi}$. Geometry changes both amplitude and phase, and their spectral dependence. Matching Eq.~\eqref{eq:focus} at one wavelength does not guarantee correct phase or sufficient contrast at other wavelengths; this is the broadband chromatic-aberration problem.
 
-\begin{center}
-\small
-\begin{tabular}{lrrrr}
+\subsection{Point spread function and spatial-frequency transfer}
+Let $u_\lambda(x,y)$ be the complex image-plane field produced by a point-source excitation. The normalized point spread function (PSF) is $h_\lambda=|u_\lambda|^2/\iint |u_\lambda|^2 dxdy$. For an incoherent, shift-invariant intensity model with unity gain,
+\begin{align}
+ I_{\rm img,\lambda}&=h_\lambda*I_{\rm obj,\lambda},\\
+ H_\lambda(\nu_x,\nu_y)&=\mathcal{F}_{2D}\{h_\lambda\},\qquad \mathrm{MTF}_\lambda=|H_\lambda|.
+ \label{eq:mtf}
+\end{align}
+Here $H_\lambda$ is the optical transfer function (OTF). Since $h_\lambda$ integrates to one, $H_\lambda(0,0)=1$. The MTF describes how contrast at each spatial frequency is preserved: a sinusoidal intensity modulation of input contrast $C$ has output contrast $C\,\mathrm{MTF}(\nu)$ under this model. Losing fine spatial frequencies makes features harder to distinguish and deconvolution less reliable.
+\fig{0.98\linewidth}{proof_of_work/psf_mtf_illustration.pdf}{Illustrative Gaussian spatial-spreading functions and corresponding analytical MTFs: greater blur suppresses more high-frequency contrast. These are textbook examples, not simulated or measured metalens PSFs.}
+
+In broadband imaging, independent spectral components add in intensity:
+\begin{equation}
+ I_{\rm det}(x,y)=\int w(\lambda)\,[h_\lambda*I_{\rm obj,\lambda}](x,y)\,d\lambda,
+\end{equation}
+where $w(\lambda)$ accounts for throughput and detector response. A single effective PSF generally requires spectral separability of the scene and the shift-invariance approximation. A broadband OTF is then the appropriate weighted sum of complex OTFs, not generally the sum of their magnitudes. PSF normalization also removes absolute optical power information; throughput requires a separate analysis.
+
+\clearpage
+\section{Electromagnetic simulation: RCWA and the local response}
+\subsection{The Fourier-modal method}
+The electromagnetic scattering problem for a linear, nonmagnetic medium at a single vacuum wavelength follows the time-harmonic Maxwell equation
+\begin{equation}
+ \nabla\times\nabla\times\vec{E}-k_0^2\epsilon_r(\vec{r},\lambda)\vec{E}=0,\qquad k_0=2\pi/\lambda.
+ \label{eq:maxwell}
+\end{equation}
+Rigorous coupled-wave analysis (RCWA), also called the Fourier-modal method, represents periodic layers using a spatial Fourier basis \cite{liu}. Let $\vec\rho=(x,y)$ and let $\vec{G}$ be a reciprocal lattice vector indexed by $G$. A periodic permittivity and an associated Bloch field can be expanded as
+\begin{align}
+ \epsilon_r(\vec\rho)&=\sum_G\epsilon_Ge^{i\vec{G}\cdot\vec\rho},\\
+ \vec{E}(\vec\rho,z)&=\sum_G\vec{E}_G(z)e^{i(\vec{k}_\parallel+\vec{G})\cdot\vec\rho}.
+\end{align}
+Multiplication by the spatial permittivity becomes a convolution in Fourier space:\[ [\epsilon_r\vec{E}]_G=\sum_{G'}\epsilon_{G-G'}\vec{E}_{G'}.\] Thus field orders are coupled. Within each layer the Maxwell system reduces to a finite-dimensional modal problem after truncation. Enforcing tangential field continuity at interfaces and incoming/outgoing radiation conditions determines the reflected and transmitted modal amplitudes. The retained Fourier basis and real-space sampling must be checked for convergence.
+
+Huang et al.\ use RCWA to characterize periodic-cell responses and a neural network to approximate this response library; the paper references a Fourier-modal solver and releases its own differentiable MetaBox software \cite{huang,liu,metabox}. Neither CST nor COMSOL is reported as part of this main pipeline. In the local periodic approximation, the response of each cell is estimated from an array of identical scatterers, so the true interaction between unlike neighbouring elements is not fully represented.
+
+\subsection{Executed visible-light unit-cell example}
+The upstream MetaBox repository was cloned at revision 4cf353e0, using Python 3.11 and TensorFlow 2.15 on a local CPU. The reduced tutorial used a square silicon-nitride scatterer on quartz. Five widths and three visible wavelengths were evaluated with multiple Fourier truncations. Figure~\ref{fig:visible-response} shows the complex field response derived from the highest tested truncation ($13\times13$), not a benchmarked ground truth. It demonstrates the expected geometry- and frequency-dependent amplitude and phase, and verifies the software execution path.
+
+\fig{0.85\linewidth}{proof_of_work/visible_rcwa_response.pdf}{Own MetaBox results from 15 visible-light tutorial cases. The phase is wrapped into $[-\pi,\pi]$. Squared field magnitude is not an independently calibrated absolute optical efficiency. This is not a silicon LWIR device.\label{fig:visible-response}}
+
+\clearpage
+\section{Surrogate modelling and propagation}
+\subsection{Differentiable response mapping}
+The computational obstacle in large-area meta-optical modelling is the repeated evaluation of a large number of material microstructures. The reference design addresses this using a response library and a differentiable surrogate. For geometry coordinates $\vec{p}$, wavelength $\lambda$, and network parameters $\alpha$, write
+\begin{equation}
+ \vec{p},\lambda\ \longmapsto\ g_\alpha(\vec{p},\lambda)\approx t_{\rm RCWA}(\vec{p},\lambda).
+\end{equation}
+A complex-response regression can be expressed schematically using real and imaginary parts, with loss $\sum_i |g_\alpha(\vec{p}_i,\lambda_i)-t_i|^2$. This is an explanatory loss, not a claim that the paper used that exact encoding or loss. A continuous surrogate is preferable to a nearest-neighbour lookup during gradient-based design, provided predictive errors are tested on withheld cells. That learned forward response is distinct from the separate reconstruction network. We have not trained an LWIR surrogate or reproduced the authors' library.
+
+\subsection{Scalar propagation from an optical plane}
+A complex field at an optical plane can be represented under the thin-element approximation as $U(x,y,0;\lambda)=P(x,y)t(x,y;\lambda)U_{\rm in}(x,y;\lambda)$, where $P$ is the aperture function. Free-space propagation follows from the scalar Helmholtz equation. After the transverse Fourier transform, with $\nu_x,\nu_y$ in cycles per unit length,
+\begin{align}
+ \frac{\partial^2\widetilde U}{\partial z^2}+\big[k_0^2-(2\pi\nu_x)^2-(2\pi\nu_y)^2\big]\widetilde U&=0,\\
+ k_z&=2\pi\sqrt{\lambda^{-2}-\nu_x^2-\nu_y^2},\\
+ U(x,y,z)&=\mathcal F^{-1}_{2D}\!\left\{\mathcal F_{2D}[U(x,y,0)]e^{ik_z z}\right\}.
+ \label{eq:asm}
+\end{align}
+The forward-propagating branch includes decaying evanescent components. This angular-spectrum relation is the continuous scalar model; numerical implementations must consider finite windows, sampling and aliasing. Huang et al.\ employ shifted angular-spectrum propagation for off-axis image windows \cite{matsushima}. Image-plane intensity $|U|^2$ provides the PSF, from which the spatial-frequency response is computed. The present work reviews this propagation method rather than claiming a numerical implementation of the complete optical system.
+
+\fig{0.97\linewidth}{proof_of_work/published_workflow.pdf}{Schematic summary of the published computational design and image-restoration workflows. The response surrogate and inverse image estimator are separate models; this diagram represents the literature methodology, not an implemented LWIR design.}
+
+\clearpage
+\section{Inverse design and published optical evidence}
+\subsection{The modified Strehl objective}
+A conventional forward design seeks cells reproducing a target focusing phase at a selected wavelength. The reference work instead emphasizes broadband transfer of spatial information. A conventional Strehl ratio is a peak PSF intensity ratio under a consistently normalized reference. The paper defines a different, frequency-domain metric relative to a diffraction-limited MTF $D$:
+\begin{align}
+ \widehat M(k_x,k_y;\lambda,\theta)&=\frac{M(k_x,k_y;\lambda,\theta)}{D(k_x,k_y;\lambda)},\\
+ S(\lambda,\theta)&=\int\!\!\int_{\Omega}\widehat M(k_x,k_y;\lambda,\theta)\,dk_x\,dk_y,\\
+ F&=\log\prod_{i,j} S(\lambda_i,\theta_j)=\sum_{i,j}\log S(\lambda_i,\theta_j).
+ \label{eq:fom}
+\end{align}
+Here $\Omega$ is the frequency integration domain. Following Huang et al.\ \cite{huang}, the figure of merit aggregates the positive scores over sampled wavelengths and incidence angles; it favours consistency over individual peaks. For example, two hypothetical scores $(0.9,0.1)$ give a product of 0.09, whereas $(0.5,0.5)$ give 0.25 at the same arithmetic mean. This modified metric is not automatically a dimensionless, unit-bounded Strehl ratio; its value depends on frequency coordinates, discretization, cutoff and treatment of small or zero reference MTF values.
+
+In the published inverse-design framework, geometrical degrees of freedom enter a differentiable forward model through the response surrogate, propagation and MTF. Automatic differentiation enables iterative optimization of the geometry variables under constraints. This describes the approach established by the paper, not a completed inverse design in this project. The reported simulated wavelength-averaged modified Strehl values for the hyperboloidal baseline, simple scatterers and complex scatterers are 0.0075, 0.018 and 0.045, respectively: a sixfold increase relative to the stated baseline. This is not a sixfold measured gain in resolution or efficiency.
+
+\fig{0.72\linewidth}{proof_of_work/published_imaging.png}{Published controlled imaging experiment after computation: baseline hyperboloidal metalens (left), MTF-engineered simple scatterers (middle), complex scatterers (right). Upper images are broadband, lower images filtered. Cropped from Huang et al.\ \cite{huang}, Fig.~3(a--c), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Not our measurement.}
+
+The paper's text and Methods contain differing aperture, period and wavelength-sampling statements; the exact configuration requires reconciliation against code and deposited data. The data archive has not been retrieved successfully in this project. The published results provide scientific precedent, but neither a reproduced optical performance result nor guaranteed competitiveness against germanium optics.
+
+\clearpage
+\section{Preliminary numerical verification and silicon data audit}
+\subsection{Material data}
+The MetaBox infrared silicon file contains separate $n$ and $\kappa$ tables covering 2--20~$\mu$m at 0.01~$\mu$m sampling. We independently compared all 1,801 records for each optical constant and verified exact agreement with the Shkondin record \cite{shkondin}. A second dataset from Chandler-Horowitz and Amirtharaj \cite{chandler} was evaluated on the same 401 points across 8--12~$\mu$m. The mean relative difference of the real index is 1.51\%. The absorption coefficient $\alpha$ was computed from the respective extinction coefficients using the equation in Section~2.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
 \toprule
-& \multicolumn{2}{c}{PSNR (dB)} & \multicolumn{2}{c}{SSIM}\\
+&\multicolumn{2}{c}{$n$}&\multicolumn{2}{c}{$\alpha$ (cm$^{-1}$)}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Method & Coffee & Coins & Coffee & Coins\\
+Wavelength ($\mu$m)& MetaBox & Chandler & MetaBox & Chandler\\
 \midrule
-Synthetic input & 26.11 & 24.37 & 0.736 & 0.689\\
-Classical restoration & 27.62 & 26.43 & 0.769 & 0.748\\
-CNN correction & \textbf{28.10} & \textbf{27.39} & \textbf{0.813} & \textbf{0.793}\\
+8 & 3.46979 & 3.41890 & 0.115 & 0.316\\
+9 & 3.46971 & 3.41842 & 2.311 & 1.055\\
+10 & 3.46974 & 3.41807 & 0.499 & 0.930\\
+11 & 3.46970 & 3.41782 & 1.897 & 2.168\\
+12 & 3.46979 & 3.41762 & 1.184 & 1.585\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Interpretation.} The learned correction improves both image-similarity measures on these two images, including over the classical baseline. The peak signal-to-noise ratio (PSNR) rises by 1.99 and 3.02~dB over the degraded inputs. The comparison illustrates why image formation and computation can be considered together. However, the blur is synthetic, fixed and known, these are not thermal images, and the sample is small. The result does not certify restoration under physical optical aberrations, changing scenes, unmodelled noise or real sensor conditions; missing information cannot be reliably recreated merely by sharpening.
+\subsection{Fourier truncation sensitivity}
+For each of the 15 visible-light tutorial cases, RCWA was run at $H=3,5,7,9,11,13$ harmonics per lateral axis ($H^2$ Fourier modes), with a fixed spatial grid of 256. All 90 evaluations returned finite results. Using the largest tested order as a numerical reference, the RMS difference is $E_{\rm rms}(H)=\sqrt{\sum_{j=1}^{15}|t_j^{(H)}-t_j^{(13)}|^2/15}$. The maximum circular phase difference is $\max_j|\arg(t_j^{(H)}[t_j^{(13)}]^*)|$.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$H$ & $H^2$ & RMS difference & Max. phase change (rad) & Time (s)\\
+\midrule
+3 & 9 & 0.4229 & 2.3369 & 0.69\\
+5 & 25 & 0.2594 & 0.9399 & 0.87\\
+7 & 49 & 0.1392 & 0.4072 & 2.13\\
+9 & 81 & 0.0720 & 0.2605 & 6.04\\
+11 & 121 & 0.0184 & 0.0391 & 15.16\\
+13 & 169 & Reference & Reference & 36.47\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fig{0.96\linewidth}{proof_of_work/numerical_evidence.pdf}{Own computations: silicon bulk absorption (left), and RMS Fourier truncation differences relative to the highest-order visible-light reference (right). Neither plot reports optical device throughput.}
+
+The convergence comparison finds close agreement between the two finest tested settings, but does not establish absolute accuracy or real-space grid convergence. The material comparison establishes provenance and extent of plausible variation, not the constants of a particular production wafer. These checks must remain separate from any claim of infrared optical performance.
 
 \clearpage
-\section{Commercial and technical milestones}
-The current work establishes a preliminary problem hypothesis, published feasibility precedent, and a reproducible small-scale computational experiment. It does not establish a qualified component, validated buyer requirements, production yield, intellectual-property freedom, or cost advantage.
+\section{Computational image restoration: theory and experiment}
+\subsection{The optical inverse problem}
+Let $X$ denote an unknown ideal image, $K$ an effective shift-invariant PSF, and $n$ measurement noise. The image model is $Y=K*X+n$. In Fourier space, $\widetilde Y=\widetilde K\,\widetilde X+\widetilde n$. Naive inverse filtering divides by $\widetilde K$, amplifying noise when the transfer magnitude is small. Thus prior information or regularization is necessary. One known-kernel regularized inverse, used as a simple classical reference in our experiment, is
+\begin{equation}
+ \widetilde X_{\rm reg}=\frac{\widetilde K^*}{|\widetilde K|^2+\gamma}\,\widetilde Y.
+\end{equation}
 
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+The experimental reference paper uses a separate implicit neural representation (INR), which maps image coordinates to intensity, $X(x,y)=\mathcal{N}_\psi(x,y)$. Its semi-blind inverse problem can be summarized by
+\begin{equation}
+ \min_{\psi,K}\ \|Y-K*\mathcal{N}_\psi\|_2^2+\eta_{\rm TV}\,\mathrm{TV}(\mathcal{N}_\psi).
+\end{equation}
+In contrast to a supervised image-to-image restoration network, the INR parameters are fitted for an individual observation. A simulated point-spread function initializes the kernel and can be refined during fitting. The authors use WIRE, a wavelet implicit neural representation \cite{wire}, and model fixed pattern artifacts of a thermal detector separately. We have not reproduced that method. Inverse estimation can remove some blur or noise but cannot uniquely reconstruct frequencies absent from the measurement; priors may introduce misleading structure.
+
+\subsection{Our controlled learning-based demonstration}
+To demonstrate the general computational concept independently of hardware, we implemented a small supervised residual CNN using ordinary photographs from scikit-image \cite{skimage}. Synthetic degradation uses a fixed Gaussian blur with standard deviation 1.65~pixels and Gaussian noise of standard deviation 0.01 on normalized grayscale intensity. A known-kernel Wiener-like baseline was computed, with regularization selected on a separate validation photograph. The CNN receives the corrupted image and the classical estimate as two channels, predicts a residual correction, and adds it to the classical estimate. It has 7,409 trainable parameters, was trained with mean-square error on 576 patches from six source photographs for 12 epochs, and selects the checkpoint using 128 patches from the seventh, validation photograph. Two completely separate photographs are held out from training and validation.
+
+\fig{0.76\linewidth}{proof_of_work/restoration_training_curve.pdf}{Actual training and validation history of the small residual CNN. The best validation-loss checkpoint occurred at epoch 11. Training on this small set does not establish broad generalization.}
+
+\clearpage
+\section{Computed proof of concept: results and limitations}
+\fig{\linewidth}{proof_of_work/restoration_comparison.png}{Own executed experiment: reference images, synthetic blur and noise, classical deconvolution, and learned correction, with identical displayed intensity ranges. Coffee photo: Rachel Michetti (CC0); coins photo: Brooklyn Museum collection (no known copyright restrictions), both distributed by scikit-image \cite{skimage}. Neither photograph is a thermal image.}
+
+The following metrics use the known original photographs as independent references. Peak signal-to-noise ratio (PSNR) is computed as $10\log_{10}(1/\mathrm{MSE})$ for normalized intensities. Structural similarity (SSIM) measures local similarity of brightness, contrast and structure; larger values indicate greater similarity to the reference, not necessarily accurate reconstruction of an unknown scene.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{PSNR (dB)}&\multicolumn{2}{c}{SSIM}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Coffee & Coins & Coffee & Coins\\
+\midrule
+Synthetic input &26.11&24.37&0.736&0.689\\
+Classical restoration &27.62&26.43&0.769&0.748\\
+CNN correction &\textbf{28.10}&\textbf{27.39}&\textbf{0.813}&\textbf{0.793}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Interpretation.} Relative to the synthetic input, PSNR increases by 1.99~dB and 3.02~dB for the two images. Relative to the classical restoration, the increments are 0.48~dB and 0.95~dB; SSIM also improves on both. The learned model reduces some of the blur and noise in this limited controlled experiment. The reference image still contains details that neither restoration fully recovers. These results support the general concept of combining an image-formation model with computational recovery, and provide tangible executed proof of work beyond a literature review.
+
+\textbf{Scope of the result.} The Gaussian blur is synthetic, fixed and known; it is neither a measured nor a simulated silicon metalens PSF. The test sample is two ordinary images rather than thermal images, and there is no independent test under changing optical conditions or real detector noise. We therefore do not infer real-world optical throughput, image fidelity, temperature accuracy, resolution or commercial performance from this result. The experiment is a separate educational numerical demonstration, not a thermal-camera prototype or a reproduction of the paper's WIRE algorithm.
+
+\clearpage
+\section{Roadmap and evidence required for a venture}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}Y@{}}
 \toprule
 \textbf{Workstream} & \textbf{Next evidence required}\\
 \midrule
-Customer discovery & Interview thermal-camera manufacturers, system integrators and optical suppliers. Establish which supply, cost, packaging and image-quality constraints dominate; test whether they would consider non-germanium alternatives.\\[3pt]
-Material and manufacturing & Verify actual optical-grade silicon supply and absorption data. Consult relevant fabrication and characterization facilities about process compatibility, yield and costs.\\[3pt]
-Optical validation & Establish a non-operational laboratory test programme using calibrated sources and generic test targets; evaluate material and optical behaviour against suitable conventional reference components.\\[3pt]
-Computational validation & Assess restoration using measured laboratory image-formation data, separate validation/test scenes, uncertainty and fidelity metrics. Compare with standard methods and report failures as well as improvements.\\[3pt]
-Venture pathway & Examine iDEX's open challenge route and other incubation opportunities with technical guidance. Confirm customer requirements and programme eligibility before seeking funding or claiming a procurement fit.\\
+Problem validation & Interview thermal-camera manufacturers, optical suppliers and system integrators; establish purchasing requirements and willingness to consider non-germanium components.\\[2pt]
+Material and fabrication & Verify wafer grade, material optical constants, fabrication and metrology access, process yield, and cost.\\[2pt]
+Technical evaluation & Establish an appropriately controlled non-operational laboratory evaluation and compare optical behaviour with reference materials and suitable generic test targets; quantify uncertainties.\\[2pt]
+Computational evaluation & Test restoration against measured laboratory image-formation data with independent validation, report artifacts and failures, and compare standard methods.\\[2pt]
+Commercial pathway & Assess incubation and the iDEX Open Challenge route; confirm eligibility, actual customer demand and feasibility before seeking procurement or funding commitments.\\
 \bottomrule
 \end{tabularx}
 
-\textbf{Proposed collaboration.} The project is intended to combine photonics, computational imaging and venture development, with faculty guidance and collaboration with people experienced in computer vision, image processing and product engineering. Initial work is a feasibility study rather than a commitment to a particular implementation; the eventual product requirements should follow customer and laboratory validation.
+The next phase should combine photonics, image processing, practical product engineering and customer discovery under relevant technical guidance. The current study is AI-assisted: code, raw results, trained model weights, figures and the LaTeX source accompany the report. No claim is made of a fabricated prototype, an original LWIR design, an experimentally validated commercial product or assured funding.
 
-\textbf{Reproducibility.} The prior technical notes retain MetaBox code and raw numerical data; the companion archive includes the restoration script, trained weights, outputs, metrics, figure scripts and the LaTeX source for this concise report. This is an AI-assisted research and coding exercise with computations executed locally, not a claim that an independently fabricated product exists.
-
-\vspace{3pt}
-\begin{thebibliography}{9}\small
-\bibitem{mines} Ministry of Mines, Government of India, \emph{Critical Minerals for India} (June 2023), Table 1, printed p.~5 (PDF p.~13). \href{https://mines.gov.in/admin/storage/app/uploads/649d4212cceb01688027666.pdf#page=13}{Report}.
-\bibitem{idex} iDEX, DISC 14, Challenge 11 (2026), \emph{Integrated Indigenous Development of Germanium Lenses for Thermal Imagers}. \href{https://idex.gov.in/uploads/challenges/1774433728_800a3a04323d011d9303.pdf}{Official challenge document}.
-\bibitem{huang} L. Huang et al., Broadband thermal imaging using meta-optics, \emph{Nature Communications} \textbf{15}, 1662 (2024). \href{https://doi.org/10.1038/s41467-024-45904-w}{doi:10.1038/s41467-024-45904-w}. Open access under CC BY 4.0.
-\bibitem{metabox} L. Huang, MetaBox, open-source differentiable meta-optics inverse-design framework. \href{https://github.com/luochenghuang/metabox}{Source repository}; revision 4cf353e0.
-\bibitem{shkondin} E. Shkondin et al., \emph{Optical Materials Express} \textbf{7}, 1606--1627 (2017). \href{https://doi.org/10.1364/OME.7.001606}{doi:10.1364/OME.7.001606}. Optical constants collated in RefractiveIndex.INFO.
-\bibitem{chandler} D. Chandler-Horowitz and P. M. Amirtharaj, High-accuracy, midinfrared refractive index values of silicon, \emph{J. Appl. Phys.} \textbf{97}, 123526 (2005). \href{https://doi.org/10.1063/1.1923612}{doi:10.1063/1.1923612}.
-\bibitem{skimage} scikit-image, example photographs and attribution, \href{https://scikit-image.org/docs/stable/api/skimage.data.html}{API documentation}, version 0.26.0 used here.
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\bibitem{mines} Ministry of Mines, Government of India, \emph{Critical Minerals for India} (2023), Table 1. \href{https://mines.gov.in/admin/storage/app/uploads/649d4212cceb01688027666.pdf#page=13}{Official report}.
+\bibitem{idex} iDEX DISC 14, Challenge 11, \emph{Integrated Indigenous Development of Germanium Lenses for Thermal Imagers} (2026). \href{https://idex.gov.in/uploads/challenges/1774433728_800a3a04323d011d9303.pdf}{Official challenge document}; \href{https://idex.gov.in/challenges}{challenge portal}.
+\bibitem{huang} L. Huang et al., Broadband thermal imaging using meta-optics, \emph{Nature Communications} \textbf{15}, 1662 (2024). \href{https://doi.org/10.1038/s41467-024-45904-w}{doi:10.1038/s41467-024-45904-w}. CC BY 4.0.
+\bibitem{nist} B. M. Lane and E. P. Whitenton, \emph{Calibration and Measurement Procedures for a High Magnification Thermal Camera}, NISTIR 8098 (2016). \href{https://doi.org/10.6028/NIST.IR.8098}{doi:10.6028/NIST.IR.8098}.
+\bibitem{icenogle} H. W. Icenogle, B. C. Platt and W. L. Wolfe, refractive indexes and temperature coefficients of germanium and silicon, \emph{Applied Optics} \textbf{15}, 2348 (1976). \href{https://doi.org/10.1364/AO.15.002348}{doi:10.1364/AO.15.002348}.
+\bibitem{liu} V. Liu and S. Fan, S$^4$: A free electromagnetic solver for layered periodic structures, \emph{Computer Physics Communications} \textbf{183}, 2233--2244 (2012). \href{https://doi.org/10.1016/j.cpc.2012.04.026}{doi:10.1016/j.cpc.2012.04.026}.
+\bibitem{metabox} L. Huang, MetaBox, open-source differentiable meta-optics inverse-design framework. \href{https://github.com/luochenghuang/metabox}{Source}, revision 4cf353e0.
+\bibitem{matsushima} K. Matsushima, Shifted angular spectrum method for off-axis numerical propagation, \emph{Optics Express} \textbf{18}, 18453--18463 (2010). \href{https://doi.org/10.1364/OE.18.018453}{doi:10.1364/OE.18.018453}.
+\bibitem{shkondin} E. Shkondin et al., \emph{Optical Materials Express} \textbf{7}, 1606--1627 (2017). \href{https://doi.org/10.1364/OME.7.001606}{doi:10.1364/OME.7.001606}. Silicon constants collated in RefractiveIndex.INFO.
+\bibitem{chandler} D. Chandler-Horowitz and P. M. Amirtharaj, midinfrared refractive index values of silicon, \emph{J. Appl. Phys.} \textbf{97}, 123526 (2005). \href{https://doi.org/10.1063/1.1923612}{doi:10.1063/1.1923612}.
+\bibitem{wire} V. Saragadam et al., WIRE: Wavelet implicit neural representations, \emph{CVPR} (2023). \href{https://openaccess.thecvf.com/content/CVPR2023/html/Saragadam_WIRE_Wavelet_Implicit_Neural_Representations_CVPR_2023_paper.html}{Paper}.
+\bibitem{skimage} scikit-image, example photographs and attribution, \href{https://scikit-image.org/docs/stable/api/skimage.data.html}{API documentation}, version 0.26.0.
 \end{thebibliography}
 \end{document}

@@ -4,7 +4,9 @@
 
 The project explores whether silicon meta-optics and computational image restoration could eventually provide an alternative to imported germanium-based thermal-imaging optics. It is a preliminary, AI-assisted feasibility study, not a fabricated or validated infrared prototype.
 
-**[Read the four-page academic report (PDF)](Metaoptics_Proof_of_Work.pdf)**
+**[Read the ten-page academic report (PDF)](Metaoptics_Proof_of_Work.pdf)**
+
+The report covers thermal radiation, materials, wavefront control, PSF/MTF, RCWA, differentiable response surrogates, angular-spectrum propagation, broadband inverse design and computational image restoration. It separates published results, numerical groundwork and our controlled software experiment.
 
 ## What has been demonstrated
 
